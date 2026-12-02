@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Indeks Formasi CASN 2026 — Telusuri formasi CPNS</title>
+  <meta name="description" content="Telusuri 21.429 formasi CPNS 2026 dari 22 instansi. Saring berdasarkan jabatan, lokasi, jenis formasi, kualifikasi pendidikan, dan metode SKB.">
+  <meta name="theme-color" content="#0f5b4e">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#hasil">Lewati ke hasil</a>
+
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.4-3.4"></path></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"></path></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M5 21h14"></path></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 3h7v7"></path><path d="M10 14 21 3"></path><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"></path></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"></path></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"></path></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></symbol>
+    <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="./" aria-label="Indeks Formasi, muat ulang halaman">
+        <span class="brand__mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+        <span class="brand__name">Indeks <span>Formasi</span></span>
+      </a>
+      <div class="topbar__actions">
+        <span class="topbar__event" id="topbarEvent">CASN 2026</span>
+        <a class="topbar__link" href="https://sscasn.bkn.go.id/daftar-formasi" target="_blank" rel="noopener">
+          Situs resmi
+          <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg>
+        </a>
+        <button class="saved-button" id="savedButton" type="button" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="#i-bookmark"></use></svg>
+          <span>Tersimpan</span>
+          <span class="saved-button__count" id="savedCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="masthead" aria-labelledby="pageTitle">
+      <div class="masthead__copy">
+        <p class="kicker" id="mastheadEvent">Seleksi CASN Nasional 2026</p>
+        <h1 id="pageTitle">Indeks formasi CPNS.</h1>
+        <p class="lede">Telusuri seluruh formasi dari data resmi BKN. Saring berdasarkan jabatan, lokasi, kualifikasi pendidikan, dan metode SKB, lalu buka lembar formasi untuk membaca syarat serta komponen penilaian SKB.</p>
+      </div>
+      <div class="stamp" aria-label="Informasi data">
+        <a class="stamp__source" href="https://api-rekrutmen.bkn.go.id/portal/api/spf/01a1f6d0-b9de-7098-8ffc-ea929f5ad285" target="_blank" rel="noopener">Sumber: API BKN</a>
+        <strong class="stamp__date" id="stampDate">—</strong>
+        <span class="stamp__count" id="stampCount">— formasi</span>
+      </div>
+    </section>
+
+    <div class="layout">
+      <aside class="rail" id="filters" aria-label="Saring formasi">
+        <div class="rail__head">
+          <h2>Saring</h2>
+          <div class="rail__head-actions">
+            <button class="text-button" id="resetButton" type="button">Reset</button>
+            <button class="rail-close" id="railClose" type="button" aria-label="Tutup filter">
+              <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+            </button>
+          </div>
+        </div>
+
+        <label class="field">
+          <span class="field__label">Cari</span>
+          <span class="input-wrap">
+            <svg class="icon input-wrap__icon" aria-hidden="true"><use href="#i-search"></use></svg>
+            <input id="searchInput" type="search" placeholder="Jabatan, instansi, lokasi" autocomplete="off" spellcheck="false">
+            <button class="input-wrap__clear" id="clearSearch" type="button" aria-label="Hapus kata pencarian" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+            </button>
+          </span>
+        </label>
+
+        <label class="field">
+          <span class="field__label">Instansi</span>
+          <select id="instansiSelect" style="display: none">
+            <option value="">Semua instansi</option>
+          </select>
+        </label>
+
+        <fieldset class="field field--chips">
+          <legend class="field__label">Jenis formasi</legend>
+          <div class="chips" id="jenisChips"></div>
+        </fieldset>
+
+        <label class="field">
+          <span class="field__label">Kelompok pendidikan</span>
+          <select id="kelompokSelect" style="display: none">
+            <option value="">Semua pendidikan</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="field__label">Kualifikasi pendidikan</span>
+          <select id="kualifikasiSelect" style="display: none">
+            <option value="">Semua kualifikasi</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span class="field__label">Metode SKB</span>
+          <select id="skbSelect" style="display: none">
+            <option value="">Semua metode SKB</option>
+          </select>
+        </label>
+
+        <label class="check">
+          <input type="checkbox" id="strCheck">
+          <span>Hanya formasi wajib STR</span>
+        </label>
+
+        <div class="rail__note">
+          <span class="rail__note-title">Sebelum memilih</span>
+          <p>Satu pelamar hanya boleh mendaftar pada satu formasi. Rincian SKB disarikan dari pengumuman CPNS 2026 tiap instansi; konfirmasi syarat dan jadwal di SSCASN.</p>
+        </div>
+
+        <button class="button button--primary rail__apply" id="applyFilters" type="button">Tampilkan hasil</button>
+      </aside>
+
+      <section class="results" id="hasil" aria-labelledby="resultsHeading">
+        <h2 class="visually-hidden" id="resultsHeading">Hasil pencarian formasi</h2>
+
+        <div class="index-head">
+          <div class="index-count">
+            <span class="index-count__number" id="resultCount">0</span>
+            <span class="index-count__label">formasi ditemukan</span>
+          </div>
+          <dl class="index-stats">
+            <div><dt>Jabatan</dt><dd id="statJabatan">0</dd></div>
+            <div><dt>Instansi</dt><dd id="statInstansi">0</dd></div>
+            <div><dt>Total kuota</dt><dd id="statKuota">0</dd></div>
+          </dl>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar__left">
+            <button class="filter-toggle" id="filterToggle" type="button" aria-expanded="false" aria-controls="filters">
+              <svg class="icon" aria-hidden="true"><use href="#i-filter"></use></svg>
+              Saring
+              <span class="filter-toggle__count" id="filterCount" hidden>0</span>
+            </button>
+            <p class="result-note" id="resultNote" aria-live="polite">Memuat data…</p>
+          </div>
+          <div class="toolbar__right">
+            <label class="sort">
+              <span>Urutkan</span>
+              <select id="sortSelect">
+                <option value="kuota-desc">Kuota terbanyak</option>
+                <option value="gaji-desc">Gaji tertinggi</option>
+                <option value="jabatan-asc">Jabatan A–Z</option>
+                <option value="instansi-asc">Instansi A–Z</option>
+                <option value="lokasi-asc">Lokasi A–Z</option>
+              </select>
+            </label>
+            <button class="button button--ghost" id="exportButton" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+              Ekspor CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="active-filters" id="activeFilters" hidden></div>
+
+        <ol class="formation-list" id="formationList" aria-busy="true"></ol>
+
+        <div class="empty" id="emptyState" hidden>
+          <span class="empty__mark" aria-hidden="true">0</span>
+          <h3>Tidak ada formasi yang cocok.</h3>
+          <p id="emptyMessage">Coba hapus satu filter atau gunakan kata kunci lain.</p>
+          <button class="button button--primary" id="emptyReset" type="button">Hapus semua filter</button>
+        </div>
+
+        <nav class="pagination" id="pagination" aria-label="Halaman hasil"></nav>
+
+        <footer class="page-footer">
+          <p>Sumber data formasi: <a href="https://api-rekrutmen.bkn.go.id/portal/api/spf/01a1f6d0-b9de-7098-8ffc-ea929f5ad285" target="_blank" rel="noopener">API formasi BKN</a>. Rincian SKB disarikan dari pengumuman CPNS 2026 tiap instansi. Diambil <span id="footerDate">—</span>. Data dapat berubah sewaktu-waktu.</p>
+          <p>Portal ini bukan situs resmi pemerintah. Pendaftaran hanya melalui <a href="https://sscasn.bkn.go.id" target="_blank" rel="noopener">sscasn.bkn.go.id</a>.</p>
+        </footer>
+      </section>
+    </div>
+  </main>
+
+  <dialog class="detail" id="detailDialog" aria-labelledby="detailTitle">
+    <div class="detail__panel">
+      <header class="detail__header">
+        <div>
+          <p class="detail__eyebrow">Lembar formasi</p>
+          <p class="detail__instansi" id="detailInstansi"></p>
+        </div>
+        <button class="icon-button" id="detailClose" type="button" aria-label="Tutup lembar formasi">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </header>
+
+      <div class="detail__scroll" id="detailScroll">
+        <div class="detail__intro">
+          <h2 id="detailTitle"></h2>
+          <div class="badges" id="detailBadges"></div>
+        </div>
+
+        <dl class="facts" id="detailFacts"></dl>
+
+        <section class="detail__section" id="detailSkdSection">
+          <h3>Seleksi Kompetensi Dasar (SKD)</h3>
+          <div id="detailSkd"></div>
+        </section>
+
+        <section class="detail__section" id="detailSkbSection">
+          <h3>Seleksi Kompetensi Bidang (SKB)</h3>
+          <div id="detailSkb"></div>
+        </section>
+
+        <section class="detail__section">
+          <h3>Persyaratan</h3>
+          <div id="detailRequirements"></div>
+        </section>
+
+        <section class="detail__section" id="detailDescSection" hidden>
+          <h3>Deskripsi pekerjaan</h3>
+          <p class="detail__desc" id="detailDesc"></p>
+        </section>
+
+        <p class="detail__disclaimer">Data formasi disalin dari API publik BKN; rincian SKB disarikan dari pengumuman CPNS 2026 tiap instansi. Periksa kembali syarat, dokumen, dan jadwal di SSCASN sebelum mendaftar.</p>
+      </div>
+
+      <footer class="detail__footer">
+        <button class="button button--primary" id="detailSave" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-bookmark"></use></svg>
+          <span id="detailSaveLabel">Simpan formasi</span>
+        </button>
+        <a class="button button--ghost" href="https://daftar-sscasn.bkn.go.id/login" target="_blank" rel="noopener">
+          Buka SSCASN
+          <svg class="icon" aria-hidden="true"><use href="#i-external"></use></svg>
+        </a>
+      </footer>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">Portal ini membutuhkan JavaScript untuk menyaring dan menampilkan formasi.</div>
+  </noscript>
+
+  <script src="data/portal-data.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
