@@ -17,6 +17,8 @@
     searchInput: $("#searchInput"),
     clearSearch: $("#clearSearch"),
     instansiSelect: $("#instansiSelect"),
+    provinsiSelect: $("#provinsiSelect"),
+    kabupatenSelect: $("#kabupatenSelect"),
     kelompokSelect: $("#kelompokSelect"),
     skbSelect: $("#skbSelect"),
     kualifikasiSelect: $("#kualifikasiSelect"),
@@ -58,6 +60,17 @@
     detailSave: $("#detailSave"),
     detailSaveLabel: $("#detailSaveLabel"),
     toast: $("#toast"),
+    mapSection: $("#mapSection"),
+    mapBack: $("#mapBack"),
+    mapLevelLabel: $("#mapLevelLabel"),
+    mapCount: $("#mapCount"),
+    mapWorld: $("#mapWorld"),
+    mapRegion: $("#mapRegion"),
+    mapListToggle: $("#mapListToggle"),
+    mapListPanel: $("#mapListPanel"),
+    mapListContent: $("#mapListContent"),
+    mapListTitle: $("#mapListTitle"),
+    mapListClose: $("#mapListClose"),
   };
 
   if (!DATA || !Array.isArray(DATA.rows)) {
@@ -123,19 +136,21 @@
     jab: dict.jabatan[row[2]],
     kode: row[3],
     lok: dict.lokasi[row[4]],
-    jenis: dict.jenis[row[5]],
-    kelompok: dict.kelompok[row[6]],
-    pend: dict.pendidikan[row[7]],
-    kuota: row[8],
-    umin: row[9],
-    umax: row[10],
-    gmin: row[11],
-    gmax: row[12],
-    str: row[13] === 1,
-    dis: row[14],
-    desc: dict.deskripsi[row[15]],
-    req: row[16].map((index) => persyaratan[index]),
-    skb: skbRules[row[17]] || null,
+    provinsi: dict.provinsi[row[5]],
+    kabupaten: dict.kabupaten[row[6]],
+    jenis: dict.jenis[row[7]],
+    kelompok: dict.kelompok[row[8]],
+    pend: dict.pendidikan[row[9]],
+    kuota: row[10],
+    umin: row[11],
+    umax: row[12],
+    gmin: row[13],
+    gmax: row[14],
+    str: row[15] === 1,
+    dis: row[16],
+    desc: dict.deskripsi[row[17]],
+    req: row[18].map((index) => persyaratan[index]),
+    skb: skbRules[row[19]] || null,
   }));
 
   const recordById = new Map(records.map((record) => [record.id, record]));
@@ -144,6 +159,8 @@
       record.inst,
       record.jab,
       record.lok,
+      record.provinsi,
+      record.kabupaten,
       record.pend,
       record.kelompok,
       record.kode,
@@ -168,6 +185,10 @@
     page: 1,
     savedOnly: false,
     detailId: null,
+    provinsi: "",
+    kabupaten: "",
+    mapLevel: "province",
+    selectedProvinsiKey: "",
   };
 
   const saved = loadSaved();
@@ -209,6 +230,21 @@
     if (bi !== -1) return 1;
     return collator.compare(a, b);
   });
+
+  const wilayahAlias = {
+    "kabupaten bair pidie": "kabupaten pidie",
+    "kabupaten bener miah": "kabupaten bener meriah",
+    "kabupaten boven digool": "kabupaten boven digoel",
+    "kabupaten east manggarai": "kabupaten manggarai timur",
+    "kabupaten labuhan bajo": "kabupaten manggarai barat",
+    "kabupaten musabraw anyar": "kabupaten musi rawas",
+    "kabupaten musabraw rawas": "kabupaten musi rawas",
+    "kabupaten musabraw rawas utara": "kabupaten musi rawas utara",
+    "kabupaten penukal abab nematan ilir": "kabupaten penukal abab lematang ilir",
+    "kabupaten toraja": "kabupaten tana toraja",
+  };
+  const normalizeWilayah = (value) => String(value || "").toLocaleLowerCase("id-ID").replace(/\\s+/g, " ").trim();
+  const provinsiOptions = [...new Set(dict.provinsi.filter(Boolean))].sort(collator.compare);
 
   const comparators = {
     "kuota-desc": (a, b) =>
@@ -445,6 +481,8 @@
         kelompokSelect: "Semua pendidikan",
         kualifikasiSelect: "Semua kualifikasi",
         skbSelect: "Semua metode SKB",
+        provinsiSelect: "Semua provinsi",
+        kabupatenSelect: "Semua kabupaten/kota",
       };
       if (placeholders[element.id]) {
         select2Options.placeholder = placeholders[element.id];
@@ -454,8 +492,19 @@
     }
   }
 
+  function kabupatenOptionsFor(provinsi) {
+    const values = new Set();
+    for (const record of records) {
+      if (provinsi && record.provinsi !== provinsi) continue;
+      if (record.kabupaten) values.add(record.kabupaten);
+    }
+    return [...values].sort(collator.compare);
+  }
+
   function populateControls() {
     populateSelect(elements.instansiSelect, instansiOptions, (value) => value);
+    populateSelect(elements.provinsiSelect, provinsiOptions, (value) => value);
+    populateSelect(elements.kabupatenSelect, kabupatenOptionsFor(state.provinsi), (value) => value);
     populateSelect(elements.kelompokSelect, kelompokOptionsFor(state.instansi), (value) =>
       labelKelompok(value),
     );
@@ -479,6 +528,9 @@
 
   function refreshDependentSelects() {
     const $ = window.jQuery;
+    populateSelect(elements.kabupatenSelect, kabupatenOptionsFor(state.provinsi), (value) => value);
+    if ($) $(elements.kabupatenSelect).val(state.kabupaten).trigger("change.select2");
+    else elements.kabupatenSelect.value = state.kabupaten;
     populateSelect(elements.kelompokSelect, kelompokOptionsFor(state.instansi), (value) =>
       labelKelompok(value),
     );
@@ -507,6 +559,10 @@
     const params = new URLSearchParams(window.location.search);
     state.q = (params.get("q") || "").trim();
     state.instansi = allowedValue(params.get("instansi") || "", instansiOptions);
+    state.provinsi = allowedValue(params.get("provinsi") || "", provinsiOptions);
+    state.kabupaten = allowedValue(params.get("kabupaten") || "", kabupatenOptionsFor(state.provinsi));
+    state.selectedProvinsiKey = mapKey(state.provinsi);
+    state.mapLevel = state.provinsi ? "regency" : "province";
     state.jenis = allowedValue(params.get("jenis") || "", jenisOptions);
     state.kelompok = allowedValue(params.get("kelompok") || "", kelompokOptionsFor(state.instansi));
     state.kualifikasi = allowedValue(params.get("kualifikasi") || "", kualifikasiOptionsFor(state.instansi));
@@ -523,6 +579,8 @@
     const params = new URLSearchParams();
     if (state.q) params.set("q", state.q);
     if (state.instansi) params.set("instansi", state.instansi);
+    if (state.provinsi) params.set("provinsi", state.provinsi);
+    if (state.kabupaten) params.set("kabupaten", state.kabupaten);
     if (state.jenis) params.set("jenis", state.jenis);
     if (state.kelompok) params.set("kelompok", state.kelompok);
     if (state.skb) params.set("skb", state.skb);
@@ -545,6 +603,8 @@
     elements.searchInput.value = state.q;
     elements.clearSearch.hidden = !state.q;
     elements.instansiSelect.value = state.instansi;
+    elements.provinsiSelect.value = state.provinsi;
+    elements.kabupatenSelect.value = state.kabupaten;
     elements.kelompokSelect.value = state.kelompok;
     elements.kualifikasiSelect.value = state.kualifikasi;
     elements.skbSelect.value = state.skb;
@@ -561,6 +621,8 @@
     return [
       state.q,
       state.instansi,
+      state.provinsi,
+      state.kabupaten,
       state.jenis,
       state.kelompok,
       state.kualifikasi,
@@ -578,6 +640,8 @@
 
     const list = records.filter((record) => {
       if (state.instansi && record.inst !== state.instansi) return false;
+      if (state.provinsi && record.provinsi !== state.provinsi) return false;
+      if (state.kabupaten && record.kabupaten !== state.kabupaten) return false;
       if (state.jenis && record.jenis !== state.jenis) return false;
       if (state.kelompok && record.kelompok !== state.kelompok) return false;
       if (state.kualifikasi && !record.pend.split(" | ").map((item) => item.trim()).includes(state.kualifikasi)) return false;
@@ -598,6 +662,8 @@
     const chips = [];
     if (state.q) chips.push({ key: "q", label: `"${state.q}"` });
     if (state.instansi) chips.push({ key: "instansi", label: state.instansi });
+    if (state.provinsi) chips.push({ key: "provinsi", label: state.provinsi });
+    if (state.kabupaten) chips.push({ key: "kabupaten", label: state.kabupaten });
     if (state.jenis) chips.push({ key: "jenis", label: labelJenis(state.jenis) });
     if (state.kelompok) chips.push({ key: "kelompok", label: labelKelompok(state.kelompok) });
     if (state.kualifikasi) chips.push({ key: "kualifikasi", label: state.kualifikasi });
@@ -719,6 +785,176 @@
       <span class="pagination__info">Halaman ${state.page} dari ${pages}</span>`;
   }
 
+  let provinceMap;
+  let regencyMap;
+
+  function mapKey(value) {
+    return String(value || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLocaleLowerCase("id-ID")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "");
+  }
+
+  function mapColor(value, max) {
+    const level = max ? value / max : 0;
+    if (!value) return "#dce3dc";
+    if (level > 0.66) return "#0f5b4e";
+    if (level > 0.33) return "#3f8979";
+    return "#9bcdbd";
+  }
+
+  function aggregateMap(records, field) {
+    const result = new Map();
+    for (const record of records) {
+      const key = normalizeWilayah(record[field]);
+      if (!key) continue;
+      const value = result.get(key) || { formations: 0, quota: 0 };
+      value.formations += 1;
+      value.quota += record.kuota;
+      result.set(key, value);
+    }
+    return result;
+  }
+
+  function baseMapOptions(container, paths, values, onClick) {
+    return {
+      selector: container,
+      map: paths,
+      zoomButtons: true,
+      zoomOnScroll: false,
+      regionStyle: {
+        initial: { fill: "#cfe2da", stroke: "#5d6b64", strokeWidth: 0.7, fillOpacity: 1 },
+        hover: { fill: "#d99a2b", cursor: "pointer" },
+      },
+      onLoaded(map) {
+        const max = Math.max(1, ...Object.values(values).map((value) => value.quota));
+        for (const [code, region] of Object.entries(map.regions || {})) {
+          const value = values[code]?.quota || 0;
+          region.element.setStyle("fill", value ? mapColor(value, max) : "#e2e8e3");
+        }
+      },
+      onRegionTooltipShow(event, tooltip, code) {
+        const value = values[code] || { formations: 0, quota: 0 };
+        const name = paths[code]?.name || code;
+        tooltip.text(`${name}\n${formatNumber(value.formations)} formasi · ${formatNumber(value.quota)} kuota`);
+      },
+      onRegionClick: onClick,
+    };
+  }
+
+  function renderProvinceMap(list) {
+    const admin = window.indonesia_admin;
+    if (!window.jsVectorMap || !admin?.provinces || !elements.mapWorld) return;
+    const paths = {};
+    const values = {};
+    const counts = aggregateMap(list, "provinsi");
+    for (const [key, region] of Object.entries(admin.provinces)) {
+      paths[key] = { name: region.name, path: region.path };
+      values[key] = counts.get(normalizeWilayah(region.name)) || { formations: 0, quota: 0 };
+    }
+    window.jsVectorMap.addMap("indonesia-provinces", { width: admin.size.width, height: admin.size.height, paths });
+    provinceMap?.destroy();
+    elements.mapWorld.replaceChildren();
+    const selectProvince = (code) => {
+      const province = admin.provinces[code]?.name;
+      if (!province) return;
+      state.provinsi = province;
+      state.kabupaten = "";
+      state.selectedProvinsiKey = code;
+      state.mapLevel = "regency";
+      refreshDependentSelects();
+      state.page = 1;
+      syncControls();
+      render();
+    };
+    provinceMap = new window.jsVectorMap(
+      baseMapOptions(elements.mapWorld, "indonesia-provinces", values, (event, code) => selectProvince(code)),
+    );
+    renderMapList("Daftar Provinsi", admin.provinces, values, selectProvince);
+    const total = list.reduce((sum, record) => sum + record.kuota, 0);
+    elements.mapCount.textContent = `${formatNumber(total)} kuota · ${formatNumber(counts.size)} provinsi`;
+    elements.mapLevelLabel.textContent = "Peta kuota per provinsi";
+    elements.mapBack.hidden = true;
+    elements.mapWorld.classList.remove("hidden");
+    elements.mapRegion.classList.add("hidden");
+  }
+
+  function renderRegencyMap(list) {
+    const admin = window.indonesia_admin;
+    const key = state.selectedProvinsiKey || mapKey(state.provinsi);
+    const regions = admin?.regencies?.[key];
+    if (!regions || !window.jsVectorMap) {
+      elements.mapLevelLabel.textContent = state.provinsi ? `Peta kabupaten/kota belum tersedia untuk ${state.provinsi}` : "Peta kuota per provinsi";
+      elements.mapCount.textContent = "";
+      elements.mapBack.hidden = !state.provinsi;
+      elements.mapWorld.classList.add("hidden");
+      elements.mapRegion.classList.remove("hidden");
+      elements.mapRegion.innerHTML = `<p class="result-note">Peta kabupaten/kota belum tersedia untuk provinsi ini. Filter provinsi tetap aktif.</p>`;
+      return;
+    }
+    const paths = {};
+    const values = {};
+    const counts = aggregateMap(list, "kabupaten");
+    for (const [code, region] of Object.entries(regions)) {
+      paths[code] = { name: region.name, path: region.path };
+      values[code] = counts.get(normalizeWilayah(region.name)) || counts.get(wilayahAlias[normalizeWilayah(region.name)]) || { formations: 0, quota: 0 };
+    }
+    const mapName = `indonesia-regencies-${key}`;
+    window.jsVectorMap.addMap(mapName, { width: admin.size.width, height: admin.size.height, paths });
+    regencyMap?.destroy();
+    elements.mapRegion.replaceChildren();
+    const selectRegency = (code) => {
+      const region = regions[code];
+      if (!region) return;
+      const normalized = normalizeWilayah(region.name);
+      const candidates = [normalized, wilayahAlias[normalized]].filter(Boolean);
+      state.kabupaten = kabupatenOptionsFor(state.provinsi).find((item) => candidates.includes(normalizeWilayah(item))) || "";
+      if (!state.kabupaten) return;
+      state.page = 1;
+      syncControls();
+      render();
+    };
+    regencyMap = new window.jsVectorMap(
+      baseMapOptions(elements.mapRegion, mapName, values, (event, code) => selectRegency(code)),
+    );
+    renderMapList(`Daftar Kabupaten/Kota — ${state.provinsi}`, regions, values, selectRegency);
+    const total = list.reduce((sum, record) => sum + record.kuota, 0);
+    elements.mapCount.textContent = `${formatNumber(total)} kuota · ${formatNumber(counts.size)} kabupaten/kota`;
+    elements.mapLevelLabel.textContent = `Peta kuota ${state.provinsi}`;
+    elements.mapBack.hidden = false;
+    elements.mapWorld.classList.add("hidden");
+    elements.mapRegion.classList.remove("hidden");
+  }
+
+  function renderMapList(title, regions, values, onPick) {
+    elements.mapListTitle.textContent = title;
+    const items = Object.keys(regions)
+      .map((code) => ({
+        code,
+        name: regions[code].name,
+        formations: values[code]?.formations || 0,
+        quota: values[code]?.quota || 0,
+      }))
+      .sort((a, b) => b.quota - a.quota || a.name.localeCompare(b.name, "id"));
+    elements.mapListContent.innerHTML = items
+      .map(
+        (item) =>
+          `<button type="button" class="map-list-item" data-code="${item.code}" style="display: flex; justify-content: space-between; gap: 8px; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 5px 2px; text-align: left; cursor: pointer; color: inherit; font: inherit;"><span>${item.name}</span><span style="white-space: nowrap; color: var(--muted);">${formatNumber(item.formations)} · ${formatNumber(item.quota)}</span></button>`,
+      )
+      .join("");
+    elements.mapListContent.onclick = (event) => {
+      const button = event.target.closest("[data-code]");
+      if (button) onPick(button.dataset.code);
+    };
+  }
+
+  function renderMap(list) {
+    if (state.mapLevel === "regency" && state.provinsi) renderRegencyMap(list);
+    else renderProvinceMap(list);
+  }
+
   function render() {
     const filtered = getFiltered();
     const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
@@ -772,12 +1008,17 @@
     renderPagination(filtered.length, pages);
     elements.savedCount.textContent = formatNumber(saved.size);
     elements.savedButton.setAttribute("aria-pressed", String(state.savedOnly));
+    renderMap(filtered);
     syncUrl();
   }
 
   function resetFilters() {
     state.q = "";
     state.instansi = "";
+    state.provinsi = "";
+    state.kabupaten = "";
+    state.mapLevel = "province";
+    state.selectedProvinsiKey = "";
     state.jenis = "";
     state.kelompok = "";
     state.kualifikasi = "";
@@ -939,6 +1180,8 @@
         "jenis_pengadaan",
         "jenis_formasi",
         "lokasi_formasi",
+        "provinsi",
+        "kabupaten",
         "kelompok_pendidikan",
         "kualifikasi_pendidikan",
         "jumlah_kebutuhan",
@@ -970,6 +1213,8 @@
           meta.jenisPengadaan || "CPNS",
           record.jenis,
           record.lok,
+          record.provinsi,
+          record.kabupaten,
           record.kelompok,
           record.pend,
           record.kuota,
@@ -1020,6 +1265,15 @@
     } else if (key === "instansi") {
       state.instansi = "";
       elements.instansiSelect.value = "";
+      state.provinsi = "";
+      state.kabupaten = "";
+      refreshDependentSelects();
+    } else if (key === "provinsi") {
+      state.provinsi = "";
+      state.kabupaten = "";
+      refreshDependentSelects();
+    } else if (key === "kabupaten") {
+      state.kabupaten = "";
     } else if (key === "jenis") {
       state.jenis = "";
     } else if (key === "kelompok") {
@@ -1094,11 +1348,28 @@
       state.kualifikasi = "";
       refreshDependentSelects();
       if (window.jQuery) {
+        window.jQuery(elements.kabupatenSelect).trigger("change.select2");
         window.jQuery(elements.kelompokSelect).trigger("change.select2");
         window.jQuery(elements.kualifikasiSelect).trigger("change.select2");
       }
       state.page = 1;
       syncControls();
+      render();
+    });
+
+    bindSelectChange(elements.provinsiSelect, () => {
+      state.provinsi = elements.provinsiSelect.value;
+      state.kabupaten = "";
+      state.selectedProvinsiKey = mapKey(state.provinsi);
+      state.mapLevel = state.provinsi ? "regency" : "province";
+      refreshDependentSelects();
+      state.page = 1;
+      render();
+    });
+
+    bindSelectChange(elements.kabupatenSelect, () => {
+      state.kabupaten = elements.kabupatenSelect.value;
+      state.page = 1;
       render();
     });
 
@@ -1232,6 +1503,25 @@
 
     elements.exportButton.addEventListener("click", exportCsv);
 
+    elements.mapBack?.addEventListener("click", () => {
+      state.mapLevel = "province";
+      state.selectedProvinsiKey = "";
+      state.provinsi = "";
+      state.kabupaten = "";
+      refreshDependentSelects();
+      syncControls();
+      state.page = 1;
+      render();
+    });
+
+    elements.mapListToggle?.addEventListener("click", () => {
+      elements.mapListPanel.classList.toggle("hidden");
+    });
+
+    elements.mapListClose?.addEventListener("click", () => {
+      elements.mapListPanel.classList.add("hidden");
+    });
+
     document.addEventListener("keydown", (event) => {
       const tag = event.target?.tagName;
       const isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
@@ -1261,10 +1551,14 @@
       $(elements.instansiSelect).select2(Object.assign({}, select2Options, { placeholder: "Semua instansi" }));
       $(elements.kelompokSelect).select2(Object.assign({}, select2Options, { placeholder: "Semua pendidikan" }));
       $(elements.kualifikasiSelect).select2(Object.assign({}, select2Options, { placeholder: "Semua kualifikasi" }));
+      $(elements.provinsiSelect).select2(Object.assign({}, select2Options, { placeholder: "Semua provinsi" }));
+      $(elements.kabupatenSelect).select2(Object.assign({}, select2Options, { placeholder: "Semua kabupaten/kota" }));
       $(elements.skbSelect).select2(Object.assign({}, select2Options, { placeholder: "Semua metode SKB" }));
       elements.instansiSelect.style.display = "none";
       elements.kelompokSelect.style.display = "none";
       elements.kualifikasiSelect.style.display = "none";
+      elements.provinsiSelect.style.display = "none";
+      elements.kabupatenSelect.style.display = "none";
       elements.skbSelect.style.display = "none";
     }
     bindEvents();

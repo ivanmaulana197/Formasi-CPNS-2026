@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Indeks Formasi CASN 2026 — Telusuri formasi CPNS</title>
-  <meta name="description" content="Telusuri 21.429 formasi CPNS 2026 dari 22 instansi. Saring berdasarkan jabatan, lokasi, jenis formasi, kualifikasi pendidikan, dan metode SKB.">
+  <meta name="description" content="Telusuri 28.683 formasi CPNS 2026 dari 23 instansi. Saring berdasarkan jabatan, provinsi, kabupaten/kota, kualifikasi pendidikan, dan metode SKB, lalu telusuri peta sebaran kuota.">
   <meta name="theme-color" content="#0f5b4e">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/css/jsvectormap.min.css">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
@@ -62,6 +63,27 @@
       </div>
     </section>
 
+    <section class="map-section" id="mapSection" aria-labelledby="mapTitle">
+      <h2 class="visually-hidden" id="mapTitle">Peta distribusi formasi</h2>
+      <div class="map-toolbar">
+        <button class="button button--ghost" id="mapBack" type="button" hidden>Kembali</button>
+        <span class="map-label" id="mapLevelLabel">Peta Provinsi Indonesia</span>
+        <span class="map-count" id="mapCount"></span>
+        <button class="button button--ghost" id="mapListToggle" type="button">Daftar Wilayah</button>
+      </div>
+      <div class="map-wrapper">
+        <div id="mapWorld" class="map-container"></div>
+        <div id="mapRegion" class="map-container hidden"></div>
+        <div id="mapListPanel" class="map-list-panel hidden">
+          <div class="map-list-head">
+            <span id="mapListTitle">Daftar Provinsi</span>
+            <button class="map-list-close" id="mapListClose" type="button" aria-label="Tutup daftar wilayah">&times;</button>
+          </div>
+          <div id="mapListContent" class="map-list-content"></div>
+        </div>
+      </div>
+    </section>
+
     <div class="layout">
       <aside class="rail" id="filters" aria-label="Saring formasi">
         <div class="rail__head">
@@ -96,6 +118,16 @@
           <legend class="field__label">Jenis formasi</legend>
           <div class="chips" id="jenisChips"></div>
         </fieldset>
+
+        <label class="field">
+          <span class="field__label">Provinsi</span>
+          <select id="provinsiSelect" style="display: none"><option value="">Semua provinsi</option></select>
+        </label>
+
+        <label class="field">
+          <span class="field__label">Kabupaten/kota</span>
+          <select id="kabupatenSelect" style="display: none"><option value="">Semua kabupaten/kota</option></select>
+        </label>
 
         <label class="field">
           <span class="field__label">Kelompok pendidikan</span>
@@ -259,6 +291,8 @@
   <script src="data/portal-data.js"></script>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/js/jsvectormap.min.js"></script>
+  <script src="assets/maps/indonesia-admin.js"></script>
   <script src="assets/app.js"></script>
 </body>
 </html>
